@@ -553,6 +553,34 @@ def test_Subs():
         f(y, g(x)), y), y, x)
 
 
+def test_Subs_as_leading_term():
+    from sympy.functions.elementary.trigonometric import sin
+    from sympy.series.limits import limit
+    assert Subs(x**2, x, y).as_leading_term(y) == y**2
+    assert Subs(x**2, x, 1 + y).as_leading_term(y) == 1
+    assert Subs(1/x, x, y).as_leading_term(y) == 1/y
+    assert Subs(x*y, x, y).as_leading_term(y) == y**2
+    assert Subs(x*y, (x, y), (y, x)).as_leading_term(x) == x**2
+    assert Subs(x + y, x, z).as_leading_term(z) == y
+    assert Subs(x*z, x, y).as_leading_term(z) == y*z
+    xi = Dummy('xi')
+    assert Subs(Derivative(f(x), x), x, y).as_leading_term(y) == Subs(
+        Derivative(f(xi), xi), xi, 0)
+    assert Subs(x*Derivative(f(x), x), x, y).as_leading_term(y) == y*Subs(
+        Derivative(f(xi), xi), xi, 0)
+    assert Subs(x + Derivative(f(x), x), x, y).as_leading_term(y) == Subs(
+        Derivative(f(xi), xi), xi, 0)
+    assert Subs(Derivative(f(x, z), x), (x, y), (z + y, 1)).as_leading_term(z) == Subs(
+        Derivative(f(x, 0), x), x, z + y)
+    assert Subs(Derivative(g(x)**2, g(x), x), g(x), exp(x)).as_leading_term(x) == 2
+    assert Subs(x**2, x, y).as_leading_term(x) == Subs(x**2, x, y)
+    assert limit(Subs(x**2, x, y), y, 2) == 4
+    assert limit(Subs(x**2, x, y), y, z) == z**2
+    assert limit(Subs(sin(x), x, y), y, 0) == 0
+    assert limit(Subs(x*z, x, y), z, 2) == 2*y
+    assert limit(Subs(1/x, x, y), y, 0, dir='+') is oo
+
+
 
 def test_Subs_as_dummy():
     _0, _1 = symbols('_0 _1')

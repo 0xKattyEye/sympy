@@ -2621,16 +2621,23 @@ class Subs(Expr):
         return rv
 
     def _eval_as_leading_term(self, x, logx, cdir):
-        if x in self.point:
-            ipos = self.point.index(x)
-            xvar = self.variables[ipos]
-            return self.expr.as_leading_term(xvar)
-        if x in self.variables:
+        evaluated = self.doit()
+        if not isinstance(evaluated, Subs):
+            return evaluated.as_leading_term(x, logx=logx, cdir=cdir)
+        if x in evaluated.point:
+            ipos = evaluated.point.index(x)
+            xvar = evaluated.variables[ipos]
+            return self.func(
+                evaluated.expr.as_leading_term(xvar, logx=logx, cdir=cdir),
+                evaluated.variables, evaluated.point)
+        if x in evaluated.variables:
             # if `x` is a dummy variable, it means it won't exist after the
             # substitution has been performed:
-            return self
+            return evaluated
         # The variable is independent of the substitution:
-        return self.expr.as_leading_term(x)
+        return self.func(
+            evaluated.expr.as_leading_term(x, logx=logx, cdir=cdir),
+            evaluated.variables, evaluated.point)
 
 
 def diff(f, *symbols, **kwargs):
